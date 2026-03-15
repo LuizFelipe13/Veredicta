@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="veredicta.client/veredicta.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Veredicta.Server/Veredicta.Server.csproj" />
+</Solution>
