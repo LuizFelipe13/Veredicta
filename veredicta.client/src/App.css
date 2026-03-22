@@ -5,51 +5,173 @@
     --text-secondary: #94a3b8;
     --accent-blue: #2563eb;
     --card-glass: rgba(30, 41, 59, 0.7);
+    --header-height: 70px; /* Altura fixa para controle */
 }
 
-body {
+body, html {
     margin: 0;
-    background-color: var(--bg-dark);
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-dark); /* Fundo uniforme */
     font-family: 'Inter', -apple-system, sans-serif;
     color: var(--text-primary);
+    overflow: hidden; /* Trava o scroll da página inteira */
+    /* REMOVIDO: display: flex; */
 }
 
 .veredicta-app {
     display: flex;
+    width: 100%;
     height: 100vh;
+    margin: 0;
+    padding: 0;
+    align-items: stretch;
+    background-color: var(--bg-dark);
 }
 
-/* Área Principal */
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    background-color: var(--sidebar-dark);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease;
+    z-index: 100;
+    margin-top: 0; /* Ajustado para 0 */
+    box-sizing: border-box;
+    
+}
+
+.sidebar-new-btn {
+    background: transparent;
+    border: 1px solid #334155;
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%; /* Para ocupar a largura da sidebar */
+}
+
 .chat-container {
     flex: 1;
     display: flex;
     flex-direction: column;
+    background-color: var(--bg-dark);
     position: relative;
+    height: 100%;
+    overflow: hidden;
+
 }
 
-/* Header Discreto */
+/* TOP-HEADER - Removido o margin-top de 70px */
 .top-header {
-    padding: 1rem 2rem;
+    height: var(--header-height);
+    min-height: var(--header-height);
+    padding: 0 1.5rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background-color: var(--bg-dark);
+    z-index: 50;
+    box-sizing: border-box;
+    margin-top: 0; /* Ajustado para 0 para encostar no topo */
 }
 
-.logo-text {
-    font-weight: 700;
-    letter-spacing: 1px;
+.header-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 15px;
 }
 
-/* Área onde o Roteiro aparece */
+/* PONTO 1: Botão Hambúrguer visível e funcional */
+.hamburger {
+    display: none; /* Escondido no desktop */
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: white;
+    font-size: 1.2rem;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+    .hamburger {
+        display: block; /* Aparece no mobile */
+    }
+
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        z-index: 200;
+    }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.7);
+        z-index: 150;
+    }
+
+    /* Ajuste de margem superior no mobile para o navegador não cobrir */
+    .top-header {
+        padding-top: env(safe-area-inset-top);
+        height: calc(var(--header-height) + env(safe-area-inset-top));
+    }
+}
+
 .messages-area {
     flex: 1;
     overflow-y: auto;
-    padding: 2rem 10% 8rem 10%;
-    scroll-behavior: smooth;
+    padding: 2rem 5% 150px 5%;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-msg-row {
+    width: 100%;
+    background-color: rgba(255,255,255, 0.02);
+    padding: 2rem 0;
+}
+
+.ai-msg-row {
+    width: 100%;
+    padding: 2rem 0;
+}
+
+.msg-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.msg-label {
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-bottom: 0.8rem;
+    color: var(--accent-blue);
+}
+
+.msg-text {
+    line-height: 1.8;
+    font-size: 1.05rem;
+    white-space: pre-wrap;
 }
 
 .welcome-screen {
@@ -57,59 +179,32 @@ body {
     margin-top: 15vh;
 }
 
-    .welcome-screen h1 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-        color: var(--text-primary);
-    }
-
-/* O Roteiro com Estilo "Resposta da IA" */
-.ai-response {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 2rem;
-    background: var(--card-glass);
-    border-radius: 1.5rem;
-    line-height: 1.8;
-    font-size: 1.1rem;
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-}
-
-/* Barra de Input Estilo ChatGPT */
 .input-area {
     position: absolute;
     bottom: 0;
     width: 100%;
     padding: 2rem 0;
-    background: linear-gradient(transparent, var(--bg-dark) 40%);
+    background: linear-gradient(transparent, var(--bg-dark) 50%);
 }
 
 .input-wrapper {
     max-width: 800px;
     margin: 0 auto;
-    position: relative;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 8px 15px;
     display: flex;
     align-items: center;
-    background: #1e293b;
-    border-radius: 1rem;
-    padding: 5px 15px;
-    border: 1px solid rgba(255,255,255,0.1);
-    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
-
-    .input-wrapper:focus-within {
-        border-color: var(--accent-blue);
-        box-shadow: 0 0 15px rgba(37, 99, 235, 0.2);
-    }
 
     .input-wrapper input {
         flex: 1;
         background: transparent;
         border: none;
         color: white;
-        padding: 1rem;
-        font-size: 1.1rem;
+        padding: 10px;
+        font-size: 1rem;
         outline: none;
     }
 
@@ -117,34 +212,40 @@ body {
     background: var(--accent-blue);
     color: white;
     border: none;
-    width: 40px;
-    height: 40px;
+    width: 35px;
+    height: 35px;
     border-radius: 8px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.3s;
 }
 
-    .send-button:disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
-    }
+.send-button-header {
+    background: transparent;
+    border: 1px solid #334155;
+    color: white;
+    padding: 6px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
 
-/* Animação de Carregamento Discreta */
+.disclaimer {
+    font-size: 0.7rem;
+    text-align: center;
+    margin-top: 10px;
+    color: var(--text-secondary);
+}
+
 .typing-dots {
     display: flex;
-    gap: 5px;
-    padding: 10px;
+    gap: 4px;
 }
 
 .dot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     background: var(--accent-blue);
     border-radius: 50%;
-    animation: bounce 1.4s infinite ease-in-out;
+    animation: bounce 1.4s infinite;
 }
 
     .dot:nth-child(2) {
@@ -162,24 +263,5 @@ body {
 
     40% {
         transform: scale(1);
-    }
-
-    /* Adicione isso ao seu App.css */
-
-    .user-msg {
-        max-width: 800px;
-        margin: 0 auto 2rem auto;
-        padding: 1rem 2rem;
-        color: var(--text-primary);
-        border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-
-    .ai-response {
-        margin-bottom: 2.5rem; /* Espaço entre as respostas da IA */
-    }
-    /* Garante que o container de mensagens permita scroll correto */
-    .messages-area {
-        display: flex;
-        flex-direction: column;
     }
 }

@@ -3,11 +3,12 @@ import './App.css';
 
 function App() {
     const [tema, setTema] = useState('');
-    const [messages, setMessages] = useState([]); // Lista para armazenar o histórico
+    const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [historico, setHistorico] = useState([]);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const messagesEndRef = useRef(null);
 
-    // Faz o scroll descer automaticamente quando chega mensagem nova
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
@@ -16,12 +17,25 @@ function App() {
         scrollToBottom();
     }, [messages, loading]);
 
+    const carregarChat = (chatRecuperado) => {
+        setMessages(chatRecuperado.conteudo);
+        if (window.innerWidth < 768) setIsSidebarOpen(false);
+    };
+
+    const novoChat = () => {
+        setMessages([]);
+        setTema('');
+        if (window.innerWidth < 768) setIsSidebarOpen(false);
+    };
+
     const enviar = async () => {
         if (!tema || loading) return;
 
         const perguntaUsuario = tema;
+        const novasMensagens = [...messages, { tipo: 'user', texto: perguntaUsuario }];
+
         setTema('');
-        setMessages(prev => [...prev, { tipo: 'user', texto: perguntaUsuario }]);
+        setMessages(novasMensagens);
         setLoading(true);
 
         try {
@@ -31,7 +45,15 @@ function App() {
                 body: JSON.stringify(perguntaUsuario)
             });
             const data = await response.json();
-            setMessages(prev => [...prev, { tipo: 'ai', texto: data.roteiro }]);
+            const mensagensComResposta = [...novasMensagens, { tipo: 'ai', texto: data.roteiro }];
+
+            setMessages(mensagensComResposta);
+
+            setHistorico(prev => {
+                const titulo = perguntaUsuario.substring(0, 20) + "...";
+                return [{ id: Date.now(), titulo, conteudo: mensagensComResposta }, ...prev];
+            });
+
         } catch (e) {
             setMessages(prev => [...prev, { tipo: 'ai', texto: "Erro na conexão com o servidor." }]);
         } finally {
@@ -41,54 +63,60 @@ function App() {
 
     return (
         <div className="veredicta-app">
+            {/* Overlay: Importante para fechar o menu no mobile */}
+            {isSidebarOpen && <div className="sidebar-overlay" onClick={() => setIsSidebarOpen(false)}></div>}
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
+                <button onClick={novoChat} className="sidebar-new-btn">
+                    + Novo chat
+                </button>
+                <div className="sidebar-list">
+                    {historico.map(item => (
+                        <div key={item.id} className="sidebar-item" onClick={() => carregarChat(item)}>
+                            💬 {item.titulo}
+                        </div>
+                    ))}
+                </div>
+            </aside>
+
             <div className="chat-container">
                 <header className="top-header">
-                    <div className="logo-text">⚖️ VEREDICTA <span style={{ fontSize: '0.7rem', opacity: 0.5 }}>PRO</span></div>
-                    <button
-                        onClick={() => setMessages([])}
-                        className="send-button"
-                        style={{
-                            background: 'transparent',
-                            border: '1px solid #334155',
-                            width: 'auto',          // Remove a largura fixa de 40px
-                            height: 'auto',         // Remove a altura fixa de 40px
-                            padding: '8px 20px',    // Aumenta o espaço interno (cima/baixo e lados)
-                            fontSize: '0.9rem',     // Deixa a fonte mais legível
-                            fontWeight: '500',       // Deixa o texto um pouco mais robusto
-                            borderRadius: '8px',          // Deixa os cantos arredondados
-                        }}
-                    >
-                        Novo chat
-                    </button>
+                    <div className="header-left">
+                        {/* Botão Hambúrguer: Agora com estilo garantido */}
+                        <button className="hamburger" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
+                            ☰
+                        </button>
+                        <div className="logo-text">⚖️ VEREDICTA <span style={{ fontSize: '0.7rem', opacity: 0.5 }}>PRO</span></div>
+                    </div>
+                    <button onClick={novoChat} className="send-button-header">Novo chat</button>
                 </header>
 
                 <div className="messages-area">
                     {messages.length === 0 && !loading && (
                         <div className="welcome-screen">
-                            <h1>Como posso ajudar hoje?</h1>
+                            
+                            <h1 style={{ color: '#94a3b8' }}>Como posso ajudar hoje?</h1>
+                            
+                            
                             <p style={{ color: '#94a3b8' }}>Transforme suas ideias jurídicas em roteiros de alta performance.</p>
                         </div>
                     )}
 
-                    {/* Renderização do Histórico */}
                     {messages.map((msg, index) => (
-                        <div key={index} className={msg.tipo === 'user' ? "user-msg" : "ai-response fade-in"}>
-                            <div style={{
-                                fontSize: '0.8rem',
-                                color: msg.tipo === 'user' ? '#94a3b8' : '#3b82f6',
-                                fontWeight: 'bold',
-                                marginBottom: '0.5rem'
-                            }}>
-                                {msg.tipo === 'user' ? 'VOCÊ:' : 'VEDEDICTA AI:'}
+                        <div key={index} className={msg.tipo === 'user' ? "user-msg-row" : "ai-msg-row"}>
+                            <div className="msg-content">
+                                <div className="msg-label">
+                                    {msg.tipo === 'user' ? 'VOCÊ:' : 'VEDEDICTA AI:'}
+                                </div>
+                                <div className="msg-text">{msg.texto}</div>
                             </div>
-                            <div style={{ whiteSpace: 'pre-wrap' }}>{msg.texto}</div>
                         </div>
                     ))}
 
                     {loading && (
-                        <div className="ai-response" style={{ background: 'transparent', border: 'none', boxShadow: 'none' }}>
-                            <div className="typing-dots">
-                                <div className="dot"></div><div className="dot"></div><div className="dot"></div>
+                        <div className="ai-msg-row">
+                            <div className="msg-content">
+                                <div className="typing-dots"><div className="dot"></div><div className="dot"></div><div className="dot"></div></div>
                             </div>
                         </div>
                     )}
@@ -98,7 +126,7 @@ function App() {
                 <div className="input-area">
                     <div className="input-wrapper">
                         <input
-                            placeholder="Digite o tema jurídico aqui..."
+                            placeholder="Digite o tema aqui..."
                             value={tema}
                             onChange={(e) => setTema(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && enviar()}
@@ -107,9 +135,7 @@ function App() {
                             {loading ? "..." : "↑"}
                         </button>
                     </div>
-                    <p style={{ fontSize: '0.7rem', textAlign: 'center', marginTop: '10px', color: '#475569' }}>
-                        Veredicta pode cometer erros. Verifique informações importantes.
-                    </p>
+                    <p className="disclaimer">Veredicta pode cometer erros. Verifique informações importantes.</p>
                 </div>
             </div>
         </div>
