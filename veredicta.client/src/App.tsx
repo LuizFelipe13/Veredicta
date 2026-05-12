@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import './App.css';
 
+type Message = { tipo: 'user' | 'ai'; texto: string };
+type ChatEntry = { id: number; titulo: string; conteudo: Message[] };
+
 function App() {
     const [tema, setTema] = useState('');
-    const [messages, setMessages] = useState([]);
+    const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(false);
-    const [historico, setHistorico] = useState([]);
+    const [historico, setHistorico] = useState<ChatEntry[]>([]);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const messagesEndRef = useRef(null);
 
@@ -106,7 +109,7 @@ function App() {
                         <div key={index} className={msg.tipo === 'user' ? "user-msg-row" : "ai-msg-row"}>
                             <div className="msg-content">
                                 <div className="msg-label">
-                                    {msg.tipo === 'user' ? 'VOCÊ:' : 'VEDEDICTA AI:'}
+                                    {msg.tipo === 'user' ? 'VOCÊ:' : 'VEREDICTA AI:'}
                                 </div>
                                 <div className="msg-text">{msg.texto}</div>
                             </div>
@@ -129,7 +132,7 @@ function App() {
                             placeholder="Digite o tema aqui..."
                             value={tema}
                             onChange={(e) => setTema(e.target.value)}
-                            onKeyPress={(e) => e.key === 'Enter' && enviar()}
+                            onKeyDown={(e) => e.key === 'Enter' && enviar()}
                         />
                         <button className="send-button" onClick={enviar} disabled={loading || !tema}>
                             {loading ? "..." : "↑"}
